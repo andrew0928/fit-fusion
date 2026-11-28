@@ -10,9 +10,13 @@
 | M5-4 Homebrew 跨版本升級 | 完成，公開 0.2.2 → 0.2.3 驗收通過 | Release 自動更新兩個 Formula。已用公開 tap 在原有安裝執行升級、套件測試與 FIT 讀回，使用者 YAML 完整保留。 |
 | M5-5 共通設定與操作指引 | 完成，使用者已通過 0.2.3 review | 三支 query 共用 YAML。已實測 `config init` 重跑、已編輯設定保留與 CLI 覆寫。2026-11-26 使用者確認設定操作及終端配色。[設定與升級指引](../config/README.md) · [介面決策](../decisions/2026-11-26-config-init-and-effective-arguments.md) |
 
+## 0.2.6 工具索引
+
+從 `fit-merge --skill index` 查閱五支 CLI 的用途，依來源選擇查詢與匯出，再進行雙檔評估、合併與讀回。此版沿用指定版 Homebrew 預發佈流程，安裝名稱為 `andrew0928/tools/fit-fusion@0.2.6`。[索引決策](../decisions/2026-11-28-merge-skill-suite-index.md)
+
 ## 0.2.5 agent 指引與指定版 Homebrew 安裝
 
-`fit-merge --skill preflight` 引導 agent 先檢查兩份 FIT，向騎士說明熱量差距、心率缺樣及停滯。五支工具提供離線作者資訊，查詢、合併與評估範例可換用讀者自己的輸入。此版採 GitHub 預發佈，Homebrew 以 `andrew0928/tools/fit-fusion@0.2.5` 指名安裝，預設 Formula 維持 0.2.3。[安裝說明](../../README.md#試用-025-預發佈版) · [發佈機制](../decisions/2026-11-26-public-source-and-release.md#指名安裝預發佈版)
+`fit-merge --skill preflight` 引導 agent 先檢查兩份 FIT，向騎士說明熱量差距、心率缺樣及停滯。五支工具提供離線作者資訊，查詢、合併與評估範例可換用讀者自己的輸入。此版採 GitHub 預發佈，Homebrew 以 `andrew0928/tools/fit-fusion@0.2.5` 指名安裝，預設 Formula 維持 0.2.3。[0.2.5 安裝說明](https://github.com/andrew0928/fit-fusion/blob/v0.2.5/README.md#試用-025-預發佈版) · [發佈機制](../decisions/2026-11-26-public-source-and-release.md#指名安裝預發佈版)
 
 - GitHub 預發佈標籤 `v0.2.5` 指向 `4e692cb`。匿名下載的 arm64 壓縮檔通過 SHA-256 校驗，摘要為 `9e3bc69e22c19492ebd82b3cf20230e2921435ab8dad88ebecb9c3a899a73449`。已從壓縮檔執行五支 CLI 與 bridge。[GitHub 預發佈](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.5)
 - Release 事件成功同步 tap，唯一變更是新增 `fit-fusion@0.2.5.rb`。已核對 GitHub Latest 與預設 Formula 都是 0.2.3。[同步紀錄](https://github.com/andrew0928/fit-fusion/actions/runs/45811339319) · [tap 提交](https://github.com/andrew0928/homebrew-tools/commit/9da537727a8b0e063e25dfbca0278a9e16de38ad)

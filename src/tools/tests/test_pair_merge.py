@@ -49,9 +49,13 @@ class PairMerge(unittest.TestCase):
                            "--json", expected=expected)
 
     def test_help_skill_and_failure_before_io(self):
-        self.assertIn("fit-merge 0.2.5", self.invoke("--help").stdout)
-        self.assertEqual(self.invoke("--skill").stdout, self.invoke("--skill", "index").stdout)
-        self.assertIn("fit-merge --skill merge", self.invoke("--skill").stdout)
+        self.assertIn("fit-merge 0.2.6", self.invoke("--help").stdout)
+        index = self.invoke("--skill", "index").stdout
+        self.assertEqual(self.invoke("--skill").stdout, index)
+        for tool in ("fit-query-files", "fit-query-garmin", "fit-query-apple", "fit-inspector"):
+            with self.subTest(tool=tool):
+                self.assertIn(f"{tool} --skill index", index)
+        self.assertIn("fit-merge --skill merge", index)
         self.assertIn("--primary", self.invoke("--skill", "merge").stdout)
         self.invoke("--skill", "unknown", expected=2)
         self.invoke("--primary", "absent.fit", expected=2)

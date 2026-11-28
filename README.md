@@ -20,24 +20,24 @@ fit-inspector --skill index
 
 從 0.2.3 起可用 `fit-query-files config init` 建立個人 YAML。三支查詢工具共用此檔，五支獨立 CLI 的執行前摘要會列出有效參數與來源。[初始化、升級與舊 CLI 退場指引](docs/config/README.md)
 
-### 試用 0.2.5 預發佈版
+### 試用 0.2.6 預發佈版
 
 指定版本即可與穩定版並存。Homebrew 將指定版安裝在獨立目錄，可直接執行裡面的工具。
 
 ```sh
 brew update
-brew install andrew0928/tools/fit-fusion@0.2.5
-"$(brew --prefix andrew0928/tools/fit-fusion@0.2.5)/bin/fit-merge" --skill preflight
+brew install andrew0928/tools/fit-fusion@0.2.6
+"$(brew --prefix andrew0928/tools/fit-fusion@0.2.6)/bin/fit-merge" --skill index
 ```
 
-也可從 [v0.2.5 預發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.5) 下載 macOS arm64 壓縮檔及 `SHA256SUMS`，在同一目錄校驗並解壓。
+也可從 [v0.2.6 預發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.6) 下載 macOS arm64 壓縮檔及 `SHA256SUMS`，在同一目錄校驗並解壓。
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-tar -xzf fit-fusion-v0.2.5-macos-arm64.tar.gz
-cd fit-fusion-v0.2.5-macos-arm64
+tar -xzf fit-fusion-v0.2.6-macos-arm64.tar.gz
+cd fit-fusion-v0.2.6-macos-arm64
 ./fit-merge --version
-./fit-merge --skill preflight
+./fit-merge --skill index
 ```
 
 壓縮檔內有五支 CLI、供多語言檢查器使用的 `fit-inspector-bridge`、設定範本與授權文件。需要重現舊合併器與 JSON 設定時，可使用 [v0.2.3 的原始碼與套件](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.3)。
@@ -138,7 +138,7 @@ python3 src/tools/verify_roundtrip.py  # 四種語言各自重編碼合成樣本
 
 ## 作者與聯絡方式
 
-從 v0.2.5 起，在任一 CLI 執行 `--skill author`（例如 `fit-merge --skill author`），即可離線查看 Andrew Wu 的聯絡方式、專案 GitHub 網址與工具介紹文章的刊登狀態。[作者頁](src/python/fit_fusion/guides/author.md)
+從 v0.2.6 起，在任一 CLI 執行 `--skill author`（例如 `fit-merge --skill author`），即可離線查看 Andrew Wu 的聯絡方式、專案 GitHub 網址與工具介紹文章的刊登狀態。[作者頁](src/python/fit_fusion/guides/author.md)
 
 ## 授權
 

@@ -14,6 +14,7 @@
 
 | 日期 | 決策 | 狀態 |
 |---|---|---|
+| 2026-11-28 | [從 fit-merge 的 skill 索引找到五支 CLI 與騎乘處理流程](2026-11-28-merge-skill-suite-index.md) | accepted |
 | 2026-11-26 | [M5-5 個人設定僅支援 YAML，區分共用與工具區段](2026-11-26-single-yaml-config.md) | accepted |
 | 2026-11-26 | [主 repo 發佈，Homebrew 自動同步穩定版、歷史版與指名安裝的預發佈版](2026-11-26-public-source-and-release.md) | accepted |
 | 2026-11-26 | [M5-5 個人設定初始化與執行前參數來源](2026-11-26-config-init-and-effective-arguments.md) | accepted |
