@@ -9,7 +9,7 @@ FIT Fusion 開發兩類 CLI。檢查器用多個獨立解碼器盤點同一份 F
 
 ## 下載 macOS Apple Silicon 版
 
-Homebrew 的 **0.2.x 套件供測試使用**。提供 `fit-merge`、`fit-inspector` 與三支 `fit-query-*`，可匿名安裝。0.2.x 持續完成功能與升級驗收。**0.2.4 預發佈**已移除舊 `fit-fusion` 的原始碼及執行檔。Homebrew 穩定版為 0.2.3。各版附件集中於主 repo，tap 提供最新版及指定版本的 Formula。[全部 Release](https://github.com/andrew0928/fit-fusion/releases) · [Homebrew tap](https://github.com/andrew0928/homebrew-tools) · [M5 發佈計畫](docs/milestones/m5-release.md)
+Homebrew 的 **0.2.x 套件供測試使用**。提供 `fit-merge`、`fit-inspector` 與三支 `fit-query-*`，可匿名安裝。0.2.x 持續完成功能與升級驗收。**0.2.4 預發佈**已移除舊 `fit-fusion` 的原始碼及執行檔。GitHub Latest 與 Homebrew 預設版本為 **0.2.6**。各版附件集中於主 repo，tap 提供最新版及指定版本的 Formula。[全部 Release](https://github.com/andrew0928/fit-fusion/releases) · [Homebrew tap](https://github.com/andrew0928/homebrew-tools) · [M5 發佈計畫](docs/milestones/m5-release.md)
 
 ```sh
 brew install andrew0928/tools/fit-fusion
@@ -20,9 +20,9 @@ fit-inspector --skill index
 
 從 0.2.3 起可用 `fit-query-files config init` 建立個人 YAML。三支查詢工具共用此檔，五支獨立 CLI 的執行前摘要會列出有效參數與來源。[初始化、升級與舊 CLI 退場指引](docs/config/README.md)
 
-### 試用 0.2.6 預發佈版
+### 升級或指定安裝 0.2.6
 
-指定版本即可與穩定版並存。Homebrew 將指定版安裝在獨立目錄，可直接執行裡面的工具。
+已安裝一般版時，執行 `brew update` 及 `brew upgrade andrew0928/tools/fit-fusion`，再用 `fit-merge --version` 核對版本。若要獨立安裝指定版，可執行以下命令。
 
 ```sh
 brew update
@@ -30,7 +30,7 @@ brew install andrew0928/tools/fit-fusion@0.2.6
 "$(brew --prefix andrew0928/tools/fit-fusion@0.2.6)/bin/fit-merge" --skill index
 ```
 
-也可從 [v0.2.6 預發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.6) 下載 macOS arm64 壓縮檔及 `SHA256SUMS`，在同一目錄校驗並解壓。
+也可從 [v0.2.6 發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.6) 下載 macOS arm64 壓縮檔及 `SHA256SUMS`，在同一目錄校驗並解壓。
 
 ```sh
 shasum -a 256 -c SHA256SUMS

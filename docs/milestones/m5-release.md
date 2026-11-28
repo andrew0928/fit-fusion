@@ -12,7 +12,7 @@
 
 ## 0.2.6 工具索引
 
-從 `fit-merge --skill index` 查閱五支 CLI 的用途，依來源選擇查詢與匯出，再進行雙檔評估、合併與讀回。此版沿用指定版 Homebrew 預發佈流程，安裝名稱為 `andrew0928/tools/fit-fusion@0.2.6`。[索引決策](../decisions/2026-11-28-merge-skill-suite-index.md)
+從 `fit-merge --skill index` 查閱五支 CLI 的用途，依來源選擇查詢與匯出，再進行雙檔評估、合併與讀回。此版先以指定版本預發佈，2026-11-28 經使用者確認升為 GitHub Latest 與 Homebrew 預設版。既有安裝可執行 `brew upgrade andrew0928/tools/fit-fusion`，指定版 `andrew0928/tools/fit-fusion@0.2.6` 也可獨立安裝。[索引決策](../decisions/2026-11-28-merge-skill-suite-index.md)
 
 ## 0.2.5 agent 指引與指定版 Homebrew 安裝
 
