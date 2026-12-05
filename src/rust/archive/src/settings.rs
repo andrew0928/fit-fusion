@@ -98,6 +98,7 @@ impl Source {
 #[serde(deny_unknown_fields)]
 struct Options {
     root: PathBuf,
+    backup: Option<PathBuf>,
     #[serde(default)]
     sources: Vec<Source>,
     #[serde(default = "default_overlap")]
@@ -114,6 +115,8 @@ fn default_device() -> String {
 
 pub struct Settings {
     pub root: PathBuf,
+    pub backup: Option<PathBuf>,
+    pub device_dir: Option<PathBuf>,
     pub zone: TimeZone,
     pub bryton_device: String,
     pub apple_zip: Option<PathBuf>,
@@ -140,6 +143,13 @@ impl Settings {
         let tools = &doc["tools"];
         let mut opts: Options = serde_yaml_ng::from_value(tools["fit-archive"].clone())
             .map_err(|e| format!("tools.fit-archive: {e}"))?;
+        if opts
+            .backup
+            .as_deref()
+            .is_some_and(|p| p.as_os_str().is_empty())
+        {
+            return fail("backup must name an existing directory");
+        }
         if opts.root.as_os_str().is_empty() || !(0.0 < opts.min_overlap && opts.min_overlap <= 1.0)
         {
             return fail("expected a root and 0 < min_overlap <= 1");
@@ -179,6 +189,11 @@ impl Settings {
             root: resolve(&opts.root)
                 .canonicalize()
                 .map_err(|e| format!("archive root {}: {e}", opts.root.display()))?,
+            backup: opts.backup.as_deref().map(&resolve),
+            device_dir: tools["fit-query-files"]["dir"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .map(|s| resolve(Path::new(s))),
             zone,
             sources: opts.sources,
             min_overlap: opts.min_overlap,

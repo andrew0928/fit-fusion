@@ -25,7 +25,7 @@ Unscheduled feature ideas are listed in the [backlog](backlog.md).
 | M3 | Retired | Its requirements moved to named tasks in M4 and M5. [Task mapping](milestones/m4-cli.md#原-m3-工作移轉) |
 | M4 | Closed in 0.2.2 | M4-1 through M4-5 delivered the five independent CLIs. M4-7 passed the R14 clean-install review. M4-6 and M4-8 were canceled. [M4 plan](milestones/m4-cli.md) |
 | M5 | 0.3.0 stable | Six Apple Silicon tools, shared settings, GitHub Release assets and Homebrew distribution. [Release milestones](milestones/m5-release.md) |
-| M6 | Core accepted for 0.3.0; B-001 / M6-5 approved for 0.3.1 | Archive rides with `fit-archive`, keep originals and count visited places once. [Tasks and acceptance](milestones/m6-ride-archive.md) |
+| M6 | Core accepted for 0.3.0; B-001 / M6-5 passed local-disk acceptance for the 0.3.1 preview | Archive rides with `fit-archive`, keep originals and count visited places once. [Tasks and acceptance](milestones/m6-ride-archive.md) |
 
 ## Devices
 - Bryton Rider 15 Neo: historical cycling FIT, manufacturer 267 and product 2004.

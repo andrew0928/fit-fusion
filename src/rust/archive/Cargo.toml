@@ -1,6 +1,6 @@
 [package]
 name = "fit-archive"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 rust-version = "1.93"
 build = "../build_info.rs"
@@ -16,3 +16,6 @@ serde_yaml_ng = "0.10"
 sha2 = "0.10"
 tempfile = "3"
 unicode-width = "0.2"
+rustix = { version = "1", features = ["fs"] }
+libc = "0.2"
+getrandom = "0.4"

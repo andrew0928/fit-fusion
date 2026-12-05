@@ -62,7 +62,7 @@ fit-archive run --date 2026-12-05
 
 `plan` 顯示配對活動、命中地點、下次編號與建議檔名。執行 `run` 後按 Enter 接受、輸入新檔名改名，或輸入 `/skip` 略過。當天騎完可直接用 `fit-archive run`。若原為 147 次，本次確認後會產生 `2026/2026-12-05-冷水坑-148/2026-12-05-冷水坑-148.fit`；同一目錄的 `sources/` 保存各設備原檔，`ride.json` 保存來源與本次編號。重跑同一筆 Bryton 原檔會回報既有路徑。
 
-0.3.1 預定支援原檔備份。在 `tools.fit-archive.backup` 指定已存在的備份根目錄後，`run` 會逐筆備份並讀回核對 SHA-256。可用 `run --no-backup` 略過，或用 `fit-archive backup --id <Bryton SHA-256>` 補做一筆。若備份根目錄是 Synology Drive 本機同步資料夾，車錶原檔會保留。一般磁碟及已掛載的 SMB 共享通過驗證並取得刪除授權後，可清理車錶原檔。[目的地與授權方式](docs/decisions/2026-12-06-local-backup-cleanup.md)
+0.3.1 預覽版支援原檔備份。可用 `brew install andrew0928/tools/fit-fusion@0.3.1` 安裝。若也安裝了穩定版，以 `"$(brew --prefix andrew0928/tools/fit-fusion@0.3.1)/bin/fit-archive" --skill backup` 開啟預覽版指南。在 `tools.fit-archive.backup` 指定已存在的備份根目錄後，`run` 會逐筆備份並讀回核對 SHA-256。可用 `run --no-backup` 略過，或用 `fit-archive backup --id <Bryton SHA-256>` 補做一筆。若備份根目錄是 Synology Drive 本機同步資料夾，車錶原檔會保留。一般磁碟及已掛載的 SMB 共享通過驗證並取得刪除授權後，可清理車錶原檔。[目的地與授權方式](docs/decisions/2026-12-06-local-backup-cleanup.md)
 
 Apple Watch 與離線快取的配置可用 `fit-archive --skill config` 查看。[歸檔使用規格](docs/spec/fit-archive.md) · [個人設定](docs/config/README.md)
 

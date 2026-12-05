@@ -217,7 +217,7 @@ pub fn commit(
         return fail("Bryton original changed");
     }
     let mut artifacts = vec![
-        json!({"source":"bryton","id":plan.bryton.id,"path":relative(temp,&primary)?,"sha256":sha}),
+        json!({"source":"bryton","id":plan.bryton.id,"path":relative(temp,&primary)?,"sha256":sha,"origin":crate::backup::origin(cfg,plan.bryton.path.as_deref())}),
     ];
     let mut previous = primary;
     let output = temp.join(name);

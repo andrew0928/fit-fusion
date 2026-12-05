@@ -49,3 +49,5 @@ places:
 ```
 
 Replace null with your confirmed historical baseline, including 0 for a first visit. The first visited place in this list supplies the suggested filename. Successful archives increment every visited place once. Use fit-archive plan --offline to verify.
+
+Set tools.fit-archive.backup to an existing directory to enable per-ride original backup. See `fit-archive --skill backup` for paths and deletion authorization.

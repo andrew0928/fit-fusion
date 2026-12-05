@@ -5,3 +5,5 @@ Run `fit-archive plan --date 2026-12-05 --offline --json`. The configured Bryton
 For terminal use, run `fit-archive run --date 2026-12-05 --offline` and accept, edit, or enter /skip for each ride. For agent use, show the paired activities, proposed visits and filename to the user. After explicit approval for one ride, pass its token to `fit-archive run --confirm "$proposal" --offline --json`. Add --name NAME.fit to set a filename. With no place match or no GPS, a filename is required. A stale token requires a new preview. Successful output contains the archive path and assigned counts. Same Bryton bytes recover the original archive path on repeat.
 
 Exit 0 for completed commands, 2 for syntax errors and 3 for blocked rides or runtime errors. Inspect each row when processing multiple rides. Run --skill recovery for retry instructions.
+
+Each newly committed ride can back up its device original before the next ride. Review `fit-archive --skill backup` before authorizing device cleanup.

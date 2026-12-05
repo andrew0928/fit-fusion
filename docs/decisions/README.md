@@ -14,6 +14,7 @@
 
 | 日期 | 決策 | 狀態 |
 |---|---|---|
+| 2026-12-06 | [以 FAT32 磁碟映像驗證車錶清理](2026-12-06-fat32-cleanup.md) | accepted |
 | 2026-12-06 | [B-001 一般磁碟備份可授權清理車錶](2026-12-06-local-backup-cleanup.md) | accepted |
 | 2026-12-06 | [騎乘歸檔依地點順序命名，個人設定集中於家目錄，累計次數隨歸檔庫保存](2026-12-06-ride-archive-workflow.md) | accepted |
 | 2026-12-06 | [fit-archive 透過本機 CLI 編排歸檔流程](2026-12-06-archive-cli-boundary.md) | accepted |
