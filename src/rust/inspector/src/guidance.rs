@@ -5,6 +5,7 @@ pub enum Skill {
     Index,
     Author,
     Inspect,
+    Places,
     Raw,
     Roundtrip,
 }
@@ -20,6 +21,7 @@ impl Skill {
         let text = match self {
             Self::Author => crate::cli_help::AUTHOR_GUIDE,
             Self::Index => page!("index.md"),
+            Self::Places => include_str!("../places.md"),
             Self::Inspect => page!("inspect.md"),
             Self::Raw => page!("raw.md"),
             Self::Roundtrip => page!("roundtrip.md"),
@@ -33,6 +35,6 @@ impl Skill {
                 "{decoder_note}",
                 "The default decoder is RustyFIT. Use --decoder wire for a wire-only inventory.",
             )
-            .replace("{sdk_topic}", "")
+            .replace("{sdk_topic}", "- Find visited places from GPS samples: `fit-inspector --skill places`\n")
     }
 }

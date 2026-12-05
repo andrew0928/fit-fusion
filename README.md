@@ -1,46 +1,68 @@
 # FIT Fusion
 
-FIT Fusion 開發兩類 CLI。檢查器用多個獨立解碼器盤點同一份 FIT。合併器把同趟多裝置記錄中的騎乘數據整合成一份 FIT，可按欄位覆寫心率、熱量等數據。[需求與里程碑](docs/CONTEXT.md)
+FIT Fusion 用於查詢、檢查、合併與歸檔自行車騎乘記錄。檢查器用多個獨立解碼器盤點同一份 FIT。合併器把同趟多裝置記錄中的騎乘數據整合成一份 FIT，可按欄位覆寫心率、熱量等數據。[需求與里程碑](docs/CONTEXT.md)
 
 | CLI | 交付範圍與進度 | 規格 | 驗收情境與案例 |
 |---|---|---|---|
 | 檢查器 | Python、C#、Rust 與 Node.js 可盤點、逐框檢查及往返匯出。Node.js 另列 Garmin 官方 SDK 的讀寫結果。 | [檢查器規格](docs/spec/inspector.md) | [盤點、逐框還原與跨 SDK 比對](docs/spec/testcases/inspector.md) |
 | 合併器 | `fit-merge` 以主檔為基準，從另一份 FIT 整條覆寫指定的同名欄位，輸出可手動上傳的 FIT。 | [雙檔覆寫規格](docs/spec/m4-cli.md) | [合併與查詢驗收](docs/spec/testcases/m4-cli.md) |
+| 歸檔器 | `fit-archive` 配對同趟活動，依經過的地點命名，保存原始檔、合併 FIT 與造訪次數。 | [歸檔規格](docs/spec/fit-archive.md) | [M6 驗收](docs/milestones/m6-ride-archive.md) |
 
-## 下載 macOS Apple Silicon 版
+## 安裝或升級 0.3.0（macOS Apple Silicon）
 
-Homebrew 的 **0.2.x 套件供測試使用**。提供 `fit-merge`、`fit-inspector` 與三支 `fit-query-*`，可匿名安裝。0.2.x 持續完成功能與升級驗收。**0.2.4 預發佈**已移除舊 `fit-fusion` 的原始碼及執行檔。GitHub Latest 與 Homebrew 預設版本為 **0.2.6**。各版附件集中於主 repo，tap 提供最新版及指定版本的 Formula。[全部 Release](https://github.com/andrew0928/fit-fusion/releases) · [Homebrew tap](https://github.com/andrew0928/homebrew-tools) · [M5 發佈計畫](docs/milestones/m5-release.md)
+首次安裝執行：
 
 ```sh
 brew install andrew0928/tools/fit-fusion
-fit-inspector --skill index
+fit-archive --version
 ```
 
-需要重現歷史版本時，可指定完整版本，例如 `brew install andrew0928/tools/fit-fusion@0.2.1`。歷史版提供該版已發佈的工具。
+已有一般版時，執行 `brew update` 和 `brew upgrade andrew0928/tools/fit-fusion`。可用 `brew test andrew0928/tools/fit-fusion` 驗證安裝。0.3.0 包含 `fit-archive`、`fit-merge`、`fit-inspector` 及查詢本機 FIT、Apple Health、Garmin Connect 的三支 `fit-query-*`。執行 `fit-merge --skill index` 可查閱各工具用途。
 
-從 0.2.3 起可用 `fit-query-files config init` 建立個人 YAML。三支查詢工具共用此檔，五支獨立 CLI 的執行前摘要會列出有效參數與來源。[初始化、升級與舊 CLI 退場指引](docs/config/README.md)
+也可從發佈頁下載 `fit-fusion-v0.3.0-macos-arm64.tar.gz` 與 `SHA256SUMS`，在下載目錄執行 `shasum -a 256 -c SHA256SUMS`，再解開壓縮檔。附件包含上述六支 CLI、多語言檢查器使用的 bridge、設定範本及授權聲明。[v0.3.0 發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.3.0) · [Homebrew tap](https://github.com/andrew0928/homebrew-tools)
 
-### 升級或指定安裝 0.2.6
+## 騎完後用 fit-archive 歸檔
 
-已安裝一般版時，執行 `brew update` 及 `brew upgrade andrew0928/tools/fit-fusion`，再用 `fit-merge --version` 核對版本。若要獨立安裝指定版，可執行以下命令。
+**第一次設定。** 執行 `fit-query-files config init` 建立 `~/.fit-fusion/config.yaml`，並用 `mkdir -p ~/Documents/bike-records` 建立歸檔庫。下面的範例從已掛載的 Bryton 讀取主檔，按騎乘日期配對 Garmin 活動，採用 Garmin 的整趟總熱量與代謝熱量。心率、GPS 等逐點記錄保留 Bryton 的值。請依實際掛載位置調整 `dir`。
+
+```yaml
+version: 1
+tools:
+  fit-query-files:
+    dir: /Volumes/BRYTON/Activities
+  fit-query-garmin:
+    env_file: .env
+  fit-archive:
+    root: ~/Documents/bike-records
+    sources:
+      - kind: garmin
+        streams: [session.total_calories, session.metabolic_calories]
+```
+
+在 `~/.fit-fusion/.env` 寫入 `GARMIN_PERSONAL_ACCESS_TOKEN=<你的 Garmin Personal API Key>`，執行 `chmod 600 ~/.fit-fusion/.env`。YAML 中的相對路徑從 `~/.fit-fusion/` 解析，因此可從任何目錄執行。只歸檔 Bryton 時，可省略 Garmin 工具區段及 `sources`。
+
+在歸檔庫建立 `~/Documents/bike-records/counters.yaml`。將常去的地點依命名優先順序排列，`radius_m` 為公尺，`count` 填**本次以前**的造訪次數。下面以冷水坑為例，從零開始計數。已有歸檔庫時請沿用原有的計數檔。
+
+```yaml
+places:
+  - id: lengshuikeng
+    name: 冷水坑
+    latitude: 25.1655828
+    longitude: 121.5640191
+    radius_m: 100
+    count: 0
+```
+
+**每次歸檔。** 接上車錶，等指定的附加來源同步完成後執行：
 
 ```sh
-brew update
-brew install andrew0928/tools/fit-fusion@0.2.6
-"$(brew --prefix andrew0928/tools/fit-fusion@0.2.6)/bin/fit-merge" --skill index
+fit-archive plan --date 2026-12-05
+fit-archive run --date 2026-12-05
 ```
 
-也可從 [v0.2.6 發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.6) 下載 macOS arm64 壓縮檔及 `SHA256SUMS`，在同一目錄校驗並解壓。
+`plan` 顯示配對活動、命中地點、下次編號與建議檔名。執行 `run` 後按 Enter 接受、輸入新檔名改名，或輸入 `/skip` 略過。當天騎完可直接用 `fit-archive run`。若原為 147 次，本次確認後會產生 `2026/2026-12-05-冷水坑-148/2026-12-05-冷水坑-148.fit`；同一目錄的 `sources/` 保存各設備原檔，`ride.json` 保存來源與本次編號。重跑同一筆 Bryton 原檔會回報既有路徑。
 
-```sh
-shasum -a 256 -c SHA256SUMS
-tar -xzf fit-fusion-v0.2.6-macos-arm64.tar.gz
-cd fit-fusion-v0.2.6-macos-arm64
-./fit-merge --version
-./fit-merge --skill index
-```
-
-壓縮檔內有五支 CLI、供多語言檢查器使用的 `fit-inspector-bridge`、設定範本與授權文件。需要重現舊合併器與 JSON 設定時，可使用 [v0.2.3 的原始碼與套件](https://github.com/andrew0928/fit-fusion/releases/tag/v0.2.3)。
+Apple Watch 與離線快取的配置可用 `fit-archive --skill config` 查看。[歸檔使用規格](docs/spec/fit-archive.md) · [個人設定](docs/config/README.md)
 
 ## 專案目錄
 
@@ -52,6 +74,7 @@ cd fit-fusion-v0.2.6-macos-arm64
 | [src/node/inspector/](src/node/inspector/) | Node.js FIT 檢查器與 Garmin JavaScript SDK 驗證。 |
 | [src/rust/inspector/](src/rust/inspector/) | Rust 檢查器與 RustyFIT 讀寫驗證。 |
 | [src/rust/pair-merge/](src/rust/pair-merge/) | 獨立的雙檔串流覆寫 CLI。 |
+| [src/rust/archive/](src/rust/archive/) | 個人騎乘歸檔主控 CLI。 |
 | [src/rust/query-files/](src/rust/query-files/) | 獨立的本機 FIT 活動查詢與原檔匯出 CLI。 |
 | [src/rust/query-apple/](src/rust/query-apple/) | 本機 Apple Health ZIP 查詢與轉製 FIT。 |
 | [src/rust/query-garmin/](src/rust/query-garmin/) | Garmin Connect 查詢、原生 FIT 匯出與快取。 |

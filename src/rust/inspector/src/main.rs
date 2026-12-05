@@ -3,6 +3,7 @@ mod cli_help;
 #[path = "../../effective_args.rs"]
 mod effective_args;
 mod guidance;
+mod places;
 mod roundtrip;
 
 use clap::{FromArgMatches, Parser, Subcommand, ValueEnum};
@@ -49,6 +50,15 @@ enum Action {
         #[arg(long, value_enum, default_value = "rustyfit")]
         decoder: Decoder,
     },
+    /// Report places visited by valid record GPS samples as JSON
+    #[command(after_help = "Example\n  fit-inspector places ride.fit --definitions places.json")]
+    Places {
+        #[arg(value_name = "FILE.fit")]
+        file: PathBuf,
+        /// JSON definitions file, or - for stdin
+        #[arg(long, value_name = "FILE|-")]
+        definitions: PathBuf,
+    },
     /// Validate and print one JSON line per FIT frame
     Raw {
         /// Input recording
@@ -68,9 +78,10 @@ enum Action {
 
 fn run(action: &Action) -> io::Result<()> {
     let file = match action {
-        Action::Inspect { file, .. } | Action::Raw { file } | Action::Roundtrip { file, .. } => {
-            file
-        }
+        Action::Inspect { file, .. }
+        | Action::Places { file, .. }
+        | Action::Raw { file }
+        | Action::Roundtrip { file, .. } => file,
     };
     let execute = || -> io::Result<()> {
         let data = fs::read(file)?;
@@ -90,6 +101,10 @@ fn run(action: &Action) -> io::Result<()> {
                 )?;
                 fit_inspector::sampling::annotate(&mut report, streams);
                 serde_json::to_writer(&mut stdout, &report)?;
+                writeln!(stdout)?;
+            }
+            Action::Places { definitions, .. } => {
+                serde_json::to_writer(&mut stdout, &places::inspect(&data, definitions)?)?;
                 writeln!(stdout)?;
             }
             Action::Roundtrip { out, .. } => {

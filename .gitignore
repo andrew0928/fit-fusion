@@ -5,6 +5,7 @@ __pycache__/
 
 # Local activity inputs and exported reports
 /data/
+/_data/
 /reports/
 *.fit
 !src/tools/tests/fixtures/activities/rider.fit

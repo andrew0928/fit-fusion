@@ -7,6 +7,7 @@
 - `fit-query-apple` finds cycling workouts in an Apple Health export ZIP and converts each selected workout to a FIT file. See `fit-query-apple --skill index`.
 - `fit-inspector` reads one FIT at a time to check its fields, sample coverage and gaps. See `fit-inspector --skill index`.
 - `fit-merge` takes two local FIT files from the same ride and writes a new FIT, replacing the selected streams on the primary timeline with the overlay's values.
+- `fit-archive` orchestrates queries, place checks, merge passes and a local ride archive. See `fit-archive --skill workflow` when it is installed.
 
 Use the query tool for each source to list rides and export the matching activities. If you already have both FIT files, start with those paths. Inspect both inputs, choose the primary, overlay and streams with the rider, then merge. Run `fit-inspector inspect merged.fit` on the output to check the selected streams.
 

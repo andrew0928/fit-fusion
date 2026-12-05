@@ -115,6 +115,8 @@ def package(version, assets):
     tools = LEGACY_TOOLS.get(version, TOOLS)
     notices = () if version in LEGACY_TOOLS else NOTICES
     release_version = tuple(map(int, version.split(".")))
+    if release_version >= (0, 3, 0):
+        tools = (*tools, "fit-archive")
     # 0.2.3 introduced the shared YAML template.
     if release_version >= (0, 2, 3):
         notices = (*notices, "config.example.yaml")

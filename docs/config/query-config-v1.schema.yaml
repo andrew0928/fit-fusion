@@ -57,3 +57,32 @@ properties:
               Garmin 原始 FIT 的快取目錄，可用 --cache-dir 覆寫。
             type: string
             default: ~/Library/Caches/fit-query-garmin
+      fit-archive:
+        description: Personal cycling archive workflow settings.
+        type: object
+        additionalProperties: false
+        required: [root]
+        properties:
+          root: {type: string, minLength: 1}
+          bryton_device: {type: string, default: "267/2205", pattern: '^[0-9]+/[0-9]+$'}
+          min_overlap: {type: number, exclusiveMinimum: 0, maximum: 1, default: 0.90}
+          sources:
+            type: array
+            items:
+              oneOf:
+              - type: object
+                required: [kind, streams]
+                additionalProperties: false
+                not: {required: [dir, activity_id]}
+                properties:
+                  kind: {const: garmin}
+                  dir: {type: string, minLength: 1}
+                  activity_id: {type: string, pattern: '^[1-9][0-9]*$'}
+                  streams: {type: array, minItems: 1, items: {type: string}}
+              - type: object
+                required: [kind, source_name, streams]
+                additionalProperties: false
+                properties:
+                  kind: {const: apple}
+                  source_name: {type: string, minLength: 1}
+                  streams: {type: array, minItems: 1, items: {type: string}}

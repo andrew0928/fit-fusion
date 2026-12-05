@@ -109,6 +109,8 @@ pub fn report(tree: &Command, matches: &ArgMatches, origins: &Origins) {
     let compact = flag("json");
     let (format, detail) = if compact {
         ("json", "--json")
+    } else if tree.get_name() == "fit-archive" {
+        ("text", "default")
     } else if flag("text") {
         ("text", "--text")
     } else if tree.get_name().starts_with("fit-query-") {

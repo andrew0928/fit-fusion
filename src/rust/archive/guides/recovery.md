@@ -1,0 +1,5 @@
+# Recover an archive
+
+Use fit-archive plan --offline --json to inspect missing inputs, null counts and paired candidates. Supply the missing source, adjust the baseline, or use interactive run to select an ambiguous candidate. If the proposal or filename conflicts, preview again or choose another name. Resolve a missing child command by installing or building the indicated fit-* tool. A compiler is unnecessary at runtime.
+
+An interrupted commit keeps .pending-ride.json in the archive root. Run fit-archive run --offline to finish it under the archive lock. Preserve the staged files. If the counters file was edited during that commit, restore your matching backup before retrying. A completed ride returns already_archived. Use fit-merge directly for later supplemental merges so the original counters remain intact.

@@ -2,6 +2,8 @@
 
 從 0.2.3 起，三支 `fit-query-*` 共用選填的 `~/.fit-fusion/config.yaml`。`fit-merge` 與 `fit-inspector` 直接用命令列參數執行。[英文註解範例](config.example.yaml) · [完整 YAML schema](query-config-v1.schema.yaml) · [欄位預設、覆寫順序與驗收條件](../spec/cli-common.md)
 
+M6 的 `fit-archive` 讀取同一份個人設定。若已設定 `tools.fit-query-files.dir` 指向車錶，新增 `tools.fit-archive.root` 指向既有歸檔目錄即可開始預覽。有指定附加來源時，主控會將選好的來源與串流當作參數交給 `fit-merge`。地點與歷史次數保存在各歸檔庫根目錄的 `counters.yaml`，換電腦時可隨騎乘資料一起搬移。[歸檔設定與選源範例](../../src/rust/archive/guides/config.md)
+
 ### 從 0.2.x 升級到五支獨立工具
 
 升級至公開版可執行 `brew update && brew upgrade andrew0928/tools/fit-fusion`。使用開發版或升級後的工具執行 `fit-query-files config init`，即可建立全註解的英文範本。按需啟用 `version: 1`、區段及設定值。多次 init、重裝與升級均保留個人檔。直接從 GitHub 下載的 binary 使用同一條 init 命令。

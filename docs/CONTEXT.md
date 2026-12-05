@@ -16,13 +16,14 @@ This is stream merging, NOT concatenating routes or activities.
 
 ## Roadmap
 
-| Milestone | Status as of 2026-11-26 | Delivery |
+| Milestone | Status | Delivery |
 |---|---|---|
 | M1 | Complete | Python, C#, Rust and Node.js inspectors validated FIT decoding and round trips. [Inspector verification](inspectors.md) |
 | M2 | Released in 0.1.0 | The legacy Rust merger supports date-based matching, FIT export and optional Parquet. M2-4 was retired. Riders upload the FIT to Strava manually. [M2 plan](milestones/m2-cli.md) |
 | M3 | Retired | Its requirements moved to named tasks in M4 and M5. [Task mapping](milestones/m4-cli.md#原-m3-工作移轉) |
 | M4 | Closed in 0.2.2 | M4-1 through M4-5 delivered the five independent CLIs. M4-7 passed the R14 clean-install review. M4-6 and M4-8 were canceled. [M4 plan](milestones/m4-cli.md) |
-| M5 | In progress for 0.3.0 | Source and binaries are public. The three query CLIs now share YAML settings and all five CLIs report effective arguments. The owner accepted M5-5, including configuration and terminal colors. v0.2.3 is public. M5-4 passed a public Homebrew upgrade from 0.2.2 with the existing personal configuration preserved. Further 0.2.x patches cover remaining acceptance. v0.2.4 previews the removal of the legacy source and executable ahead of 0.3.0. [M5 tasks and acceptance](milestones/m5-release.md) |
+| M5 | 0.3.0 stable | Six Apple Silicon tools, shared settings, GitHub Release assets and Homebrew distribution. [Release milestones](milestones/m5-release.md) |
+| M6 | Accepted for 0.3.0 on 2026-12-06 | Archive rides with `fit-archive`, keep originals and count visited places once. [Tasks and acceptance](milestones/m6-ride-archive.md) |
 
 ## Devices
 - Bryton Rider 15 Neo: historical cycling FIT, manufacturer 267 and product 2004.

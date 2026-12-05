@@ -22,3 +22,20 @@
 #     env_file: garmin.env
 #     # Directory for original FIT files. The value shown is the built-in default.
 #     cache_dir: ~/Library/Caches/fit-query-garmin
+#
+#   fit-archive:
+#     # Existing root containing your ordered counters.yaml.
+#     root: ~/Cycling/archive
+#     # Recording device to list as the primary.
+#     bryton_device: "267/2205"
+#     # Minimum intersection fraction of both activity durations.
+#     min_overlap: 0.90
+#     # Empty means archive only the Bryton FIT. Each listed source is required.
+#     sources: []
+#     # sources:
+#     #   - kind: garmin
+#     #     dir: ~/Cycling/garmin-originals
+#     #     streams: [record.heart_rate]
+#     #   - kind: apple
+#     #     source_name: "My Watch"
+#     #     streams: [record.speed]

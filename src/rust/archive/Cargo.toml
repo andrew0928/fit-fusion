@@ -1,0 +1,18 @@
+[package]
+name = "fit-archive"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.93"
+build = "../build_info.rs"
+license = "MIT"
+publish = false
+
+[dependencies]
+clap = { version = "4.6", features = ["derive", "string"] }
+jiff = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+sha2 = "0.10"
+tempfile = "3"
+unicode-width = "0.2"
