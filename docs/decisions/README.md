@@ -17,6 +17,8 @@
 | 2026-12-06 | [騎乘歸檔依地點順序命名，個人設定集中於家目錄，累計次數隨歸檔庫保存](2026-12-06-ride-archive-workflow.md) | accepted |
 | 2026-12-06 | [fit-archive 透過本機 CLI 編排歸檔流程](2026-12-06-archive-cli-boundary.md) | accepted |
 | 2026-12-06 | [0.3.0 正式套件納入騎乘歸檔工具](2026-12-06-v030-release.md) | accepted |
+| 2026-12-06 | [B-001 車錶原檔備份與清理介面及驗證方式](2026-12-06-device-backup-and-cleanup.md) | accepted |
+| 2026-12-06 | [B-001 預設逐筆接續備份，可略過或手動重跑單筆](2026-12-06-per-ride-backup-safety.md) | accepted |
 | 2026-11-28 | [從 fit-merge 的 skill 索引找到五支 CLI 與騎乘處理流程](2026-11-28-merge-skill-suite-index.md) | accepted |
 | 2026-11-28 | [v0.2.6 升為 GitHub Latest 與 Homebrew 預設版](2026-11-28-promote-v026.md) | accepted |
 | 2026-11-26 | [M5-5 個人設定僅支援 YAML，區分共用與工具區段](2026-11-26-single-yaml-config.md) | accepted |

@@ -2,7 +2,7 @@
 
 共通開發原則請參考 [Andrew 專案開發規範](AGENTS.andrew-project-template.md)。
 
-以 [CONTEXT.md](docs/CONTEXT.md) 的里程碑與資料保存要求為準。處理活動資料時以唯讀方式開啟來源 FIT，產物另存。
+以 [CONTEXT.md](docs/CONTEXT.md) 的里程碑與資料保存要求為準。處理活動資料時以唯讀方式開啟來源 FIT，產物另存。唯一的清理例外是 B-001 已提交的單筆車錶原檔，須按[備份與清理規格](docs/decisions/2026-12-06-device-backup-and-cleanup.md)驗證歸檔、NAS 副本、設備身分及刪除授權。
 
 ## 決策紀錄
 

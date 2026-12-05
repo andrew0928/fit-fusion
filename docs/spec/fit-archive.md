@@ -131,3 +131,8 @@ Apple 原始 ZIP 涵蓋多趟活動，建議每份匯出只保存一次。逐趟
 | 沒有設定、沒有活動檔，讀取 `--skill` | 能離線取得與 `--skill index` 相同的索引，各主題提供足以從終端執行的範例。 |
 
 目前 `min_overlap` 預設 0.90，交集時長必須同時達到兩份紀錄各自時長的這個比例；可在個人設定調整。個人地點的半徑及 Strava 歷史盤點截止範圍仍待騎士核定。設定例見[離線設定指引](../../src/rust/archive/guides/config.md)。
+
+## 0.3.1 原檔備份與車錶清理
+
+每筆成功歸檔後依 `tools.fit-archive.backup` 備份。
+`run --no-backup` 可略過，`backup --id <SHA-256>` 可單筆補做。介面、安全條件與驗收情境見 [B-001 決策](../decisions/2026-12-06-device-backup-and-cleanup.md)。
