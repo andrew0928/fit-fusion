@@ -22,3 +22,5 @@
 在 Finder 釋放測試資料夾空間後，已核對 `counters.yaml`、`ride.json` 與合併 FIT 均為僅在線上。再次預覽只下載前兩者，合併 FIT 維持僅在線上。重跑辨識既有歸檔；主動讀取 FIT 後，雜湊符合先前的輸出，檢查器也成功解析。
 
 **待決定**　正式 SMB 路徑與掛載實測結果待補。
+
+同日修訂，主要需求可用一般磁碟完成，CloudStorage 另驗。預覽版使用本機合成 FIT 驗收。[一般磁碟決策](decisions/2026-12-06-local-backup-cleanup.md)

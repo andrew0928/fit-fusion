@@ -136,3 +136,5 @@ Apple 原始 ZIP 涵蓋多趟活動，建議每份匯出只保存一次。逐趟
 
 每筆成功歸檔後依 `tools.fit-archive.backup` 備份。
 `run --no-backup` 可略過，`backup --id <SHA-256>` 可單筆補做。介面、安全條件與驗收情境見 [B-001 決策](../decisions/2026-12-06-device-backup-and-cleanup.md)。
+
+一般磁碟亦可完成備份後清理；CloudStorage 為獨立相容性情境。[目的地與授權修訂](../decisions/2026-12-06-local-backup-cleanup.md)

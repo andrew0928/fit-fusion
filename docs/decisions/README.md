@@ -14,6 +14,7 @@
 
 | 日期 | 決策 | 狀態 |
 |---|---|---|
+| 2026-12-06 | [B-001 一般磁碟備份可授權清理車錶](2026-12-06-local-backup-cleanup.md) | accepted |
 | 2026-12-06 | [騎乘歸檔依地點順序命名，個人設定集中於家目錄，累計次數隨歸檔庫保存](2026-12-06-ride-archive-workflow.md) | accepted |
 | 2026-12-06 | [fit-archive 透過本機 CLI 編排歸檔流程](2026-12-06-archive-cli-boundary.md) | accepted |
 | 2026-12-06 | [0.3.0 正式套件納入騎乘歸檔工具](2026-12-06-v030-release.md) | accepted |

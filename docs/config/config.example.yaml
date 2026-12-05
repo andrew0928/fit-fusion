@@ -26,7 +26,7 @@
 #   fit-archive:
 #     # Existing root containing your ordered counters.yaml.
 #     root: ~/Cycling/archive
-#     # Optional existing backup root. SMB read-back and approval allow device cleanup.
+#     # Optional existing backup root. Local disk or SMB read-back and approval allow device cleanup.
 #     # backup: /Volumes/Share/Bike/Backup
 #     # Recording device to list as the primary.
 #     bryton_device: "267/2205"
