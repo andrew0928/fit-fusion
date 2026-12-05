@@ -78,4 +78,8 @@
 
 2026-12-06 使用者確認歸檔流程通過實機測試，指定 0.3.0 為正式版。沿用主 repo 的 Release 附件、校驗檔及 tap 自動同步機制，將 `fit-archive` 與原有五支 CLI 一起提供給新安裝與升級者。[正式版決策](../decisions/2026-12-06-v030-release.md)
 
+正式標籤 `v0.3.0` 與發佈提交 `663039b` 對應。公開 macOS arm64 附件的 SHA-256 為 `7f4a3c52382f48aee79948633b98d21d400abe16727f3b4c5f06c2ddcbe797b6`。GitHub Release、兩個 Formula 與 Homebrew 下載檔的摘要一致。[正式 Release](https://github.com/andrew0928/fit-fusion/releases/tag/v0.3.0) · [自動同步紀錄](https://github.com/andrew0928/fit-fusion/actions/runs/47550669844) · [tap 提交](https://github.com/andrew0928/homebrew-tools/commit/77e667f)
+
+以獨立的空白 Homebrew 前綴安裝公開預設版並通過 `brew test`。從專案外以安裝後的六支工具核對版號及指引，再以合成 FIT 完成歸檔與讀回。來源副本與輸入逐位元組一致，重跑回報既有路徑且沒有增加計數。發佈前 Rust 與 CLI 測試通過，兩項需要私人騎乘索引的案例在本機略過。
+
 此前的 0.2.2 乾淨安裝已通過 R14；歷史四版及預設 Formula 也已通過 `brew test`。2026-11-26 使用現有 Release 手動觸發同步，首次寫入 tap，第二次未新增提交。[R14 驗收](../spec/testcases/m4-cli.md#r14review) · [首次同步](https://github.com/andrew0928/fit-fusion/actions/runs/45747888794) · [重跑紀錄](https://github.com/andrew0928/fit-fusion/actions/runs/45747963685)
