@@ -12,6 +12,8 @@ use std::{
 pub struct Place {
     pub id: String,
     pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     pub latitude: f64,
     pub longitude: f64,
     pub radius_m: f64,
@@ -36,6 +38,10 @@ impl Counters {
             if place.id.trim().is_empty()
                 || !ids.insert(&place.id)
                 || !safe_component(&place.name)
+                || place
+                    .display_name
+                    .as_ref()
+                    .is_some_and(|s| s.trim().is_empty())
                 || !place.radius_m.is_finite()
                 || place.radius_m <= 0.0
                 || !(-90.0..=90.0).contains(&place.latitude)

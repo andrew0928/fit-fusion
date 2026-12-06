@@ -11,6 +11,7 @@ mod plan;
 mod provider;
 mod settings;
 mod store;
+mod visits;
 mod volume;
 
 use clap::{Args, FromArgMatches, Parser, Subcommand, ValueEnum};
@@ -178,7 +179,7 @@ fn execute(cli: &Cli, action: &Action) -> Result<(Vec<Value>, bool)> {
     let lock = File::open(&cfg.root)?;
     if let Action::Backup { id, cleanup } = action {
         lock.lock()?;
-        let archived = store::completed(&cfg.root)?;
+        let archived = store::completed(&cfg.root, |_| Ok(()))?;
         let path = archived
             .get(id)
             .ok_or_else(|| format!("no committed archive for {id}"))?;
@@ -202,7 +203,8 @@ fn execute(cli: &Cli, action: &Action) -> Result<(Vec<Value>, bool)> {
     } else {
         lock.lock_shared()?;
     }
-    let archived = store::completed(&cfg.root)?;
+    let mut history = visits::History::load(&cfg.root)?;
+    let archived = store::completed(&cfg.root, |ride| history.observe_legacy(ride, &cfg.zone))?;
     let id = confirmation
         .and_then(|s| s.split_once('.').map(|p| p.0))
         .or(select.id.as_deref());
@@ -237,7 +239,7 @@ fn execute(cli: &Cli, action: &Action) -> Result<(Vec<Value>, bool)> {
             continue;
         }
         let ride_id = ride.id.clone();
-        let plan = match plan::prepare(&cfg, &counters, ride, cli.offline, interactive) {
+        let plan = match plan::prepare(&cfg, &counters, &history, ride, cli.offline, interactive) {
             Ok(p) => p,
             Err(e) => {
                 rows.push(json!({"status":"blocked","bryton_id":ride_id,"error":e.to_string()}));
@@ -256,6 +258,10 @@ fn execute(cli: &Cli, action: &Action) -> Result<(Vec<Value>, bool)> {
             continue;
         }
         if !write {
+            history.project(&plan.places);
+            if let Some(n) = &plan.suggested_name {
+                history.reserved.insert(store::destination(&cfg, &plan, n));
+            }
             plan::apply_counts(&mut counters, &plan.places);
             rows.push(json!({"status":"ready","plan":plan}));
             continue;
@@ -292,8 +298,9 @@ fn execute(cli: &Cli, action: &Action) -> Result<(Vec<Value>, bool)> {
             rows.push(json!({"status":"skipped","bryton_id":ride_id}));
             continue;
         };
-        match store::commit(&cfg, &counters, &plan, &name, cli.offline) {
+        match store::commit(&cfg, &counters, &history, &plan, &name, cli.offline) {
             Ok(path) => {
+                history.reload(&cfg.root)?;
                 plan::apply_counts(&mut counters, &plan.places);
                 let mut row = json!({"status":"archived","bryton_id":ride_id,"path":path,"places":plan.places});
                 if let Action::Run {

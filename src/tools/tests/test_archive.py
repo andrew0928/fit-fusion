@@ -8,12 +8,15 @@ import pty
 import shutil
 import subprocess
 import sys
+import struct
+from datetime import datetime, timezone
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src/python"))
 from fit_fusion.wire import crc16
+from fit_samples import fit_member, message_definition
 
 FIXTURES = ROOT / "src/tools/tests/fixtures"
 DATE = "2024-01-09"
@@ -120,6 +123,7 @@ class ArchiveWorkflow(unittest.TestCase):
         before = self.counts.read_bytes()
         plan = self.preview()
         self.assertEqual(self.counts.read_bytes(), before)
+        self.assertFalse((self.output / "place-visits.jsonl").exists())
         self.assertEqual([v["count"] for v in plan["places"]], [148, 50])
         self.assertIn("第二峰-148", plan["suggested_name"])
         def confirm(_):
@@ -132,6 +136,12 @@ class ArchiveWorkflow(unittest.TestCase):
         record = json.loads((final.parent / "ride.json").read_text())
         self.assertEqual(record["sha256"], hashlib.sha256(final.read_bytes()).hexdigest())
         self.assertEqual(record["places"], plan["places"])
+        ledger = self.output / "place-visits.jsonl"
+        entries = [json.loads(line) for line in ledger.read_text().splitlines()]
+        self.assertEqual([e["place_name"] for e in entries], ["第二峰", "第一峰"])
+        for e in entries:
+            self.assertEqual((e["source"], e["activity_id"], e["date"]), ("archive", record["bryton_id"], DATE))
+            self.assertEqual(self.output/e["ride_path"], final.parent/"ride.json")
         self.assertEqual((final.parent / "sources/bryton/primary.fit").read_bytes(), self.primary.read_bytes())
         self.primary.unlink()
         self.assertEqual(self.query("run", "--confirm", plan["proposal"])["rides"][0]["path"], str(final))
@@ -154,6 +164,74 @@ class ArchiveWorkflow(unittest.TestCase):
             self.assertTrue(final.is_file())
             self.assertFalse(journal.exists())
             self.assertEqual(self.counts.read_text(), after)
+
+    def test_recover_partially_appended_jsonl_and_preserve_manual_edits(self):
+        self.places[0]["display_name"] = "第二峰遊客中心"
+        self.counts.write_text(json.dumps({"places": self.places}))
+        ledger = self.output / "place-visits.jsonl"
+        old = json.dumps(dict(place_id="b", place_name="舊名稱", date=DATE, count=130,
+                              source="strava", activity_id="123", title="手改\n標題",
+                              note="保留"), ensure_ascii=False).encode()
+        ledger.write_bytes(old)  # A manually edited final line, without a terminal newline.
+        before = self.counts.read_bytes()
+        plan = self.preview()
+        self.assertEqual(plan["places"][0]["count"], 130)
+        final = Path(self.query("run", "--confirm", plan["proposal"])["rides"][0]["path"])
+        after = ledger.read_bytes()
+        self.assertTrue(after.startswith(old+b"\n"))
+        self.assertEqual(json.loads(after.splitlines()[1])["place_name"], "第二峰遊客中心")
+        next_counts = self.counts.read_text()
+        self.assertIn("count: 147", next_counts)  # Reusing a past visit cannot lower the baseline.
+        pending = dict(stage=".ride-interrupted", destination=str(final.parent.relative_to(self.output)),
+                       id=plan["bryton"]["id"], before=hashlib.sha256(before).hexdigest(), after_yaml=next_counts,
+                       visits=dict(offset=len(old),before=hashlib.sha256(old).hexdigest(),text=after[len(old):].decode()))
+        journal = self.output / ".pending-ride.json"
+        for cut in (0, 32, len(after)-len(old)):
+            ledger.write_bytes(after[:len(old)+cut])
+            self.counts.write_bytes(before)
+            journal.write_text(json.dumps(pending))
+            self.assertEqual(self.query("run","--confirm",plan["proposal"])["rides"][0]["status"], "already_archived")
+            self.assertEqual(ledger.read_bytes(), after)
+            self.assertEqual(self.counts.read_text(), next_counts)
+
+    def test_share_visits_with_a_legacy_receipt_on_the_same_date(self):
+        self.configure(sources=[])
+        plan = self.preview()
+        final = Path(self.query("run","--confirm",plan["proposal"])["rides"][0]["path"])
+        receipt = final.parent/"ride.json"
+        old = json.loads(receipt.read_text())
+        for place in old["places"]:
+            del place["date"], place["place_name"]
+        receipt.write_text(json.dumps(old))
+        (self.output/"place-visits.jsonl").unlink()
+        different = bytearray(self.primary.read_bytes())
+        different[2] ^= 1
+        different[12:14] = crc16(different[:12]).to_bytes(2,"little")
+        different[-2:] = crc16(different[:-2]).to_bytes(2,"little")
+        self.primary.write_bytes(different)
+        second = self.preview()
+        self.assertEqual([v["count"] for v in second["places"]], [148,50])
+        self.assertTrue(second["suggested_name"].endswith("-148-2.fit"))
+        self.query("run","--confirm",second["proposal"])
+        self.assertEqual(len((self.output/"place-visits.jsonl").read_text().splitlines()),2)
+
+    def test_midnight_only_counts_dates_with_actual_samples(self):
+        self.configure(sources=[])
+        t = int(datetime(2024,1,9,15,59,59,tzinfo=timezone.utc).timestamp()) - 631065600
+        body = message_definition(0,0,[(0,1,0),(1,2,0x84),(2,2,0x84)])
+        body += struct.pack("<BBHH",0,4,267,2205)
+        body += message_definition(1,20,[(253,4,0x86),(0,4,0x85),(1,4,0x85)])
+        body += struct.pack("<BIii",1,t,0,0) + struct.pack("<BIii",1,t+2,0,0)
+        body += message_definition(2,18,[(253,4,0x86),(2,4,0x86),(5,1,0),(7,4,0x86)])
+        body += struct.pack("<BIIBI",2,t+2,t,2,2000)
+        self.primary.write_bytes(fit_member(body))
+        plan = self.preview()
+        self.assertEqual([(v["date"],v["count"]) for v in plan["places"][:2]],
+                         [(DATE,148),("2024-01-10",149)])
+        self.query("run","--confirm",plan["proposal"])
+        rows = (self.output/"place-visits.jsonl").read_text().splitlines()
+        self.assertEqual(len(rows),4)
+        self.assertIn("count: 149",self.counts.read_text())
 
     def test_cancel_stale_missing_sources_and_failed_merge_preserve_counts(self):
         initial = self.counts.read_bytes()
@@ -296,7 +374,13 @@ class ArchiveWorkflow(unittest.TestCase):
                          ["local_verified", "failed", "local_verified"])
         self.assertEqual(err.count(b"SHA-256 mismatch"), 1)
         self.assertEqual(conflicting.read_bytes(), b"keep existing file")
-        self.assertEqual([p["count"] for p in result["rides"][-1]["places"]], [150, 52])
+        self.assertEqual([p["count"] for p in result["rides"][-1]["places"]], [148, 50])
+        entries = list(map(json.loads, (self.output/"place-visits.jsonl").read_text().splitlines()))
+        self.assertEqual(len(entries),6)
+        self.assertEqual(len({r["activity_id"] for r in entries}),3)
+        self.assertEqual({r["count"] for r in entries},{148,50})
+        self.assertEqual([Path(r["path"]).name for r in result["rides"]],
+                         [p["plan"]["suggested_name"] for p in plans])
         for n in (0, 2):
             self.assertEqual((model / names[n]).read_bytes(), originals[n])
             self.assertEqual((self.source / names[n]).exists(), not delete)

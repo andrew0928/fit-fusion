@@ -42,12 +42,13 @@ Example counters.yaml:
 places:
   - id: summit
     name: Summit
+    display_name: Summit Visitor Center
     latitude: 25.17
     longitude: 121.52
     radius_m: 100
     count: null
 ```
 
-Replace null with your confirmed historical baseline, including 0 for a first visit. The first visited place in this list supplies the suggested filename. Successful archives increment every visited place once. Use fit-archive plan --offline to verify.
+Replace null with your confirmed historical baseline, including 0 for a first visit. The first visited place in this list supplies the suggested filename. The optional display_name is saved as place_name in place-visits.jsonl and defaults to name. Visit numbers are shared by all rides reaching the same place on one local calendar date. Use fit-archive plan --offline to verify.
 
 Set tools.fit-archive.backup to an existing directory to enable per-ride original backup. See `fit-archive --skill backup` for paths and deletion authorization.

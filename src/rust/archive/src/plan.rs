@@ -2,12 +2,14 @@ use crate::{
     Result, fail,
     provider::{self, Activity},
     settings::{Counters, Settings},
+    visits::History,
 };
+use jiff::civil::Date;
 use serde::Serialize;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashSet,
+    collections::{BTreeMap, BTreeSet},
     io::{self, Write},
 };
 
@@ -15,6 +17,8 @@ use std::{
 pub struct Visit {
     pub id: String,
     pub name: String,
+    pub place_name: String,
+    pub date: Date,
     pub count: Option<u64>,
 }
 #[derive(Serialize)]
@@ -48,6 +52,7 @@ pub fn prompt(message: &str) -> Result<Option<String>> {
 pub fn prepare(
     cfg: &Settings,
     counters: &Counters,
+    history: &History,
     ride: Activity,
     offline: bool,
     interactive: bool,
@@ -58,37 +63,69 @@ pub fn prepare(
         .date()
         .to_string();
     let path = ride.path.as_deref().ok_or("query omitted Bryton path")?;
+    let mut defs = counters.definitions();
+    defs["timezone"] = json!(
+        cfg.zone
+            .iana_name()
+            .ok_or("archive timezone needs an IANA name")?
+    );
     let gps = provider::invoke(
         "fit-inspector",
         &["places", provider::path_str(path)?, "--definitions", "-"],
-        Some(&counters.definitions()),
+        Some(&defs),
     )?;
     let valid_gps_points = gps["valid_gps_points"]
         .as_u64()
         .ok_or("inspector omitted GPS sample count")?;
-    let hits: HashSet<String> = serde_json::from_value(gps["matched_ids"].clone())?;
+    let dates: BTreeMap<String, BTreeSet<Date>> =
+        serde_json::from_value(gps["visit_dates"].clone())
+            .map_err(|e| format!("fit-inspector places must return visit_dates: {e}"))?;
     let mut issues = vec![];
     let mut places = vec![];
-    for p in counters.places.iter().filter(|p| hits.contains(&p.id)) {
-        let count = match p.count {
-            Some(n) => Some(n.checked_add(1).ok_or("counter overflow")?),
-            None => {
-                issues.push(format!("set historical count for {}", p.name));
-                None
-            }
+    for p in &counters.places {
+        let Some(days) = dates.get(&p.id) else {
+            continue;
         };
-        places.push(Visit {
-            id: p.id.clone(),
-            name: p.name.clone(),
-            count,
-        });
+        let mut high = p.count;
+        if high.is_none() {
+            issues.push(format!("set historical count for {}", p.name));
+        }
+        for &day in days {
+            let count = high
+                .as_mut()
+                .map(|n| history.number(&p.id, day, n))
+                .transpose()?;
+            places.push(Visit {
+                id: p.id.clone(),
+                name: p.name.clone(),
+                place_name: p.display_name.as_ref().unwrap_or(&p.name).clone(),
+                date: day,
+                count,
+            });
+        }
     }
-    if places.len() != hits.len() {
+    if dates
+        .keys()
+        .any(|id| !counters.places.iter().any(|p| &p.id == id))
+    {
         return fail("inspector returned an unknown place ID");
     }
-    let suggested_name = places
-        .first()
-        .and_then(|p| p.count.map(|n| format!("{date}-{}-{n}.fit", p.name)));
+    let mut suggested_name = None;
+    if let Some(p) = places.first()
+        && let Some(n) = p.count
+    {
+        let stem = format!("{date}-{}-{n}", p.name);
+        let year = cfg.root.join(&date[..4]);
+        let mut candidate = stem.clone();
+        let mut suffix = 2;
+        while history.reserved.contains(&year.join(&candidate))
+            || year.join(&candidate).try_exists()?
+        {
+            candidate = format!("{stem}-{suffix}");
+            suffix += 1;
+        }
+        suggested_name = Some(format!("{candidate}.fit"));
+    }
     let mut sources = vec![];
     for spec in &cfg.sources {
         let kind = spec.kind();
@@ -178,8 +215,13 @@ pub fn digest(bytes: &[u8]) -> String {
 }
 pub fn apply_counts(data: &mut Counters, visits: &[Visit]) {
     for p in &mut data.places {
-        if let Some(v) = visits.iter().find(|v| v.id == p.id) {
-            p.count = v.count;
+        if let Some(n) = visits
+            .iter()
+            .filter(|v| v.id == p.id)
+            .filter_map(|v| v.count)
+            .max()
+        {
+            p.count = Some(p.count.unwrap_or(0).max(n));
         }
     }
 }
@@ -201,7 +243,7 @@ pub fn describe(plan: &Plan, mut out: impl Write) -> io::Result<()> {
     }
     for v in &plan.places {
         let number = v.count.map(|n| n.to_string()).unwrap_or_else(|| "?".into());
-        writeln!(out, "  {} #{number}", v.name)?;
+        writeln!(out, "  {} {} #{number}", v.date, v.name)?;
     }
     for m in &plan.sources {
         if let Some(a) = &m.selected {

@@ -34,6 +34,8 @@ struct Pending {
     id: String,
     before: String,
     after_yaml: String,
+    #[serde(default)]
+    visits: Option<crate::visits::Append>,
 }
 
 // The caller holds the archive directory's OS lock until all three changes finish.
@@ -80,6 +82,9 @@ pub fn recover(root: &Path) -> Result<()> {
         fs::rename(&stage, &dest)?;
         File::open(dest.parent().ok_or("missing year")?)?.sync_all()?;
     }
+    if let Some(append) = p.visits {
+        append.finish(root)?;
+    }
     if current != p.after_yaml.as_bytes() {
         atomic(&counter_file, p.after_yaml.as_bytes())?;
     }
@@ -88,7 +93,10 @@ pub fn recover(root: &Path) -> Result<()> {
     Ok(())
 }
 
-pub fn completed(root: &Path) -> Result<HashMap<String, PathBuf>> {
+pub fn completed(
+    root: &Path,
+    mut observe: impl FnMut(&Value) -> Result<()>,
+) -> Result<HashMap<String, PathBuf>> {
     if root.join(JOURNAL).try_exists()? {
         return fail(
             "pending archive transaction; run fit-archive run to recover, then preview again",
@@ -114,6 +122,7 @@ pub fn completed(root: &Path) -> Result<HashMap<String, PathBuf>> {
                 continue;
             }
             let ride: Value = serde_json::from_reader(File::open(&manifest)?)?;
+            observe(&ride)?;
             let id = ride["bryton_id"]
                 .as_str()
                 .ok_or("ride.json missing bryton_id")?;
@@ -187,6 +196,7 @@ pub fn destination(cfg: &Settings, plan: &Plan, name: &str) -> PathBuf {
 pub fn commit(
     cfg: &Settings,
     data: &Counters,
+    history: &crate::visits::History,
     plan: &Plan,
     name: &str,
     offline: bool,
@@ -303,7 +313,12 @@ pub fn commit(
     )?;
     let mut updated = data.clone();
     apply_counts(&mut updated, &plan.places);
-    let after_yaml = if plan.places.is_empty() {
+    let after_yaml = if updated
+        .places
+        .iter()
+        .zip(&data.places)
+        .all(|(a, b)| a.count == b.count)
+    {
         String::from_utf8(before.clone())?
     } else {
         serde_yaml_ng::to_string(&updated)?
@@ -316,6 +331,7 @@ pub fn commit(
         stage: relative(root, temp)?,
         destination: relative(root, &dest)?,
         id: plan.bryton.id.clone(),
+        visits: history.append_for(root, plan, &relative(root, &dest.join("ride.json"))?)?,
         before: digest(&before),
         after_yaml,
     };

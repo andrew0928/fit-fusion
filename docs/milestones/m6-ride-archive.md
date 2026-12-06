@@ -9,6 +9,7 @@
 | M6-3 歸檔與計數 | 互動或單筆確認後保存原始、中間及最終檔。取消、失敗、中斷及重跑均不重複計數。 | 本機驗收通過 |
 | M6-4 離線驗收 | 以本機資料完成整趟歸檔，檢查主控依賴、獨立執行檔與離線 skill。 | 本機驗收通過 |
 | M6-5 車錶備份與清理（0.3.1） | 每筆提交後備份至獨立路徑，讀回 SHA-256，僅在一般磁碟或 SMB 的備份與車錶原檔均通過驗證且取得授權後刪除。失敗保留原檔，可手動補做。 | 本機預覽驗收通過。[FAT32 驗收紀錄](../decisions/2026-12-06-fat32-cleanup.md)。[B-001 驗收條件](../decisions/2026-12-06-device-backup-and-cleanup.md) |
+| M6-6 每日景點紀錄（0.3.2） | 依 GPS 實際當地日期去重。每行保留景點名稱、編號與來源，重跑能恢復未完成的追加。 | 已以同日多趟、跨午夜、舊收據、同時確認及中斷後恢復驗收。[B-002](../backlog.md) |
 
 ## 2026-12-06 驗收紀錄
 
@@ -25,3 +26,9 @@
 python3 -m unittest discover -s src/tools/tests -p test_archive.py -v
 cargo tree --locked --manifest-path src/rust/archive/Cargo.toml
 ```
+
+## 0.3.2 發佈驗收
+
+macOS arm64 發佈附件解壓後，以套件內執行檔完成 16 個歸檔案例，包括 FAT32 合成裝置、同日多趟、跨午夜、舊收據、保留手動修訂與中斷後補寫 JSONL。六個 Rust crate 的單元測試通過。其他查詢、合併與 Homebrew 配方測試中，兩個需另外提供私人騎乘檔的案例略過。
+
+附件 `fit-fusion-v0.3.2-macos-arm64.tar.gz` 的 SHA-256 為 `12a92fd403327ca34279f4c8a4fe5587037141ab96399efee737edb39c18088a`。[0.3.2 發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.3.2)

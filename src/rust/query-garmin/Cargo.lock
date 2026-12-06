@@ -270,11 +270,12 @@ checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
 name = "fit-inspector"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "clap",
  "embedded-io-adapters",
  "hex",
+ "jiff",
  "rustyfit",
  "serde_json",
  "sha2",
@@ -285,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "fit-query-garmin"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "base64",
  "clap",

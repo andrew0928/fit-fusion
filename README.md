@@ -8,7 +8,7 @@ FIT Fusion 用於查詢、檢查、合併與歸檔自行車騎乘記錄。檢查
 | 合併器 | `fit-merge` 以主檔為基準，從另一份 FIT 整條覆寫指定的同名欄位，輸出可手動上傳的 FIT。 | [雙檔覆寫規格](docs/spec/m4-cli.md) | [合併與查詢驗收](docs/spec/testcases/m4-cli.md) |
 | 歸檔器 | `fit-archive` 配對同趟活動，依經過的地點命名，保存原始檔、合併 FIT 與造訪次數。 | [歸檔規格](docs/spec/fit-archive.md) | [M6 驗收](docs/milestones/m6-ride-archive.md) |
 
-## 安裝或升級 0.3.0（macOS Apple Silicon）
+## 安裝或升級 0.3.2（macOS Apple Silicon）
 
 首次安裝執行：
 
@@ -17,9 +17,9 @@ brew install andrew0928/tools/fit-fusion
 fit-archive --version
 ```
 
-已有一般版時，執行 `brew update` 和 `brew upgrade andrew0928/tools/fit-fusion`。可用 `brew test andrew0928/tools/fit-fusion` 驗證安裝。0.3.0 包含 `fit-archive`、`fit-merge`、`fit-inspector` 及查詢本機 FIT、Apple Health、Garmin Connect 的三支 `fit-query-*`。執行 `fit-merge --skill index` 可查閱各工具用途。
+已有一般版時，執行 `brew update` 和 `brew upgrade andrew0928/tools/fit-fusion`。可用 `brew test andrew0928/tools/fit-fusion` 驗證安裝。0.3.2 包含 `fit-archive`、`fit-merge`、`fit-inspector` 及查詢本機 FIT、Apple Health、Garmin Connect 的三支 `fit-query-*`。執行 `fit-merge --skill index` 可查閱各工具用途。
 
-也可從發佈頁下載 `fit-fusion-v0.3.0-macos-arm64.tar.gz` 與 `SHA256SUMS`，在下載目錄執行 `shasum -a 256 -c SHA256SUMS`，再解開壓縮檔。附件包含上述六支 CLI、多語言檢查器使用的 bridge、設定範本及授權聲明。[v0.3.0 發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.3.0) · [Homebrew tap](https://github.com/andrew0928/homebrew-tools)
+也可從發佈頁下載 `fit-fusion-v0.3.2-macos-arm64.tar.gz` 與 `SHA256SUMS`，在下載目錄執行 `shasum -a 256 -c SHA256SUMS`，再解開壓縮檔。附件包含上述六支 CLI、多語言檢查器使用的 bridge、設定範本及授權聲明。[v0.3.2 發佈頁](https://github.com/andrew0928/fit-fusion/releases/tag/v0.3.2) · [Homebrew tap](https://github.com/andrew0928/homebrew-tools)
 
 ## 騎完後用 fit-archive 歸檔
 
@@ -62,7 +62,13 @@ fit-archive run --date 2026-12-05
 
 `plan` 顯示配對活動、命中地點、下次編號與建議檔名。執行 `run` 後按 Enter 接受、輸入新檔名改名，或輸入 `/skip` 略過。當天騎完可直接用 `fit-archive run`。若原為 147 次，本次確認後會產生 `2026/2026-12-05-冷水坑-148/2026-12-05-冷水坑-148.fit`；同一目錄的 `sources/` 保存各設備原檔，`ride.json` 保存來源與本次編號。重跑同一筆 Bryton 原檔會回報既有路徑。
 
-0.3.1 預覽版支援原檔備份。可用 `brew install andrew0928/tools/fit-fusion@0.3.1` 安裝。若也安裝了穩定版，以 `"$(brew --prefix andrew0928/tools/fit-fusion@0.3.1)/bin/fit-archive" --skill backup` 開啟預覽版指南。在 `tools.fit-archive.backup` 指定已存在的備份根目錄後，`run` 會逐筆備份並讀回核對 SHA-256。可用 `run --no-backup` 略過，或用 `fit-archive backup --id <Bryton SHA-256>` 補做一筆。若備份根目錄是 Synology Drive 本機同步資料夾，車錶原檔會保留。一般磁碟及已掛載的 SMB 共享通過驗證並取得刪除授權後，可清理車錶原檔。[目的地與授權方式](docs/decisions/2026-12-06-local-backup-cleanup.md)
+0.3.2 會在歸檔根目錄的 `place-visits.jsonl` 追加每個景點的實際到訪日期、編號與活動來源。同一天騎兩趟會留下兩筆，共用當天的編號；跨午夜按 GPS 取樣的日期分別登記。可在地點設定加入 `display_name: 冷水坑遊客中心`，把全名寫入 `place_name`。在歸檔根目錄可查閱該景點的全部活動。
+
+```sh
+jq -c 'select(.place_id == "lengshuikeng")' place-visits.jsonl
+```
+
+在 `tools.fit-archive.backup` 指定已存在的備份根目錄後，`run` 會逐筆備份並讀回核對 SHA-256。可用 `run --no-backup` 略過，或用 `fit-archive backup --id <Bryton SHA-256>` 補做一筆。若備份根目錄是 Synology Drive 本機同步資料夾，車錶原檔會保留。一般磁碟及已掛載的 SMB 共享通過驗證並取得刪除授權後，可清理車錶原檔。[目的地與授權方式](docs/decisions/2026-12-06-local-backup-cleanup.md)
 
 Apple Watch 與離線快取的配置可用 `fit-archive --skill config` 查看。[歸檔使用規格](docs/spec/fit-archive.md) · [個人設定](docs/config/README.md)
 

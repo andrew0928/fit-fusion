@@ -15,7 +15,7 @@
 | 日期 | 決策 | 狀態 |
 |---|---|---|
 | 2026-12-06 | [Strava 歷史基準按各景點半徑與實際到訪日計數](2026-12-06-strava-historical-place-counts.md) | accepted |
-| 2026-12-06 | [保留每個景點編號的到訪日期與活動](2026-12-06-daily-place-visit-log.md) | accepted |
+| 2026-12-06 | [以 JSON Lines 記錄每個景點編號的到訪日期與活動](2026-12-06-daily-place-visit-log.md) | accepted |
 | 2026-12-06 | [以 FAT32 磁碟映像驗證車錶清理](2026-12-06-fat32-cleanup.md) | accepted |
 | 2026-12-06 | [B-001 一般磁碟備份可授權清理車錶](2026-12-06-local-backup-cleanup.md) | accepted |
 | 2026-12-06 | [騎乘歸檔依地點順序命名，個人設定集中於家目錄，累計次數隨歸檔庫保存](2026-12-06-ride-archive-workflow.md) | accepted |
