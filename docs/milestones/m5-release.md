@@ -83,3 +83,7 @@
 以獨立的空白 Homebrew 前綴安裝公開預設版並通過 `brew test`。從專案外以安裝後的六支工具核對版號及指引，再以合成 FIT 完成歸檔與讀回。來源副本與輸入逐位元組一致，重跑回報既有路徑且沒有增加計數。發佈前 Rust 與 CLI 測試通過，兩項需要私人騎乘索引的案例在本機略過。
 
 此前的 0.2.2 乾淨安裝已通過 R14；歷史四版及預設 Formula 也已通過 `brew test`。2026-11-26 使用現有 Release 手動觸發同步，首次寫入 tap，第二次未新增提交。[R14 驗收](../spec/testcases/m4-cli.md#r14review) · [首次同步](https://github.com/andrew0928/fit-fusion/actions/runs/45747888794) · [重跑紀錄](https://github.com/andrew0928/fit-fusion/actions/runs/45747963685)
+
+## 0.3.2 每日景點明細正式版
+
+GitHub Latest 與標籤 `v0.3.2` 對應主專案提交 `9794532`。預設與指定版 Homebrew Formula 的附件網址及 SHA-256 已與 Release 核對。在獨立的 Apple Silicon Homebrew 環境實際執行 `brew upgrade andrew0928/tools/fit-fusion`，從 0.3.0 升至 0.3.2；六支 CLI 的配方測試及本機目錄查詢均通過。[正式版](https://github.com/andrew0928/fit-fusion/releases/tag/v0.3.2) · [Homebrew 同步](https://github.com/andrew0928/fit-fusion/actions/runs/47635464842) · [tap 提交](https://github.com/andrew0928/homebrew-tools/commit/c8d642c) · [歸檔驗收](m6-ride-archive.md)
